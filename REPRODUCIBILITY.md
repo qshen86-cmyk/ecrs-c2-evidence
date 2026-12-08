@@ -1,0 +1,131 @@
+# Reproducibility note
+
+This file consolidates the constants, data layout, commands, and known
+caveats for the manuscript *Environment-Calibrated Roles and Persistent-Pair
+C2 Evidence*. The code is code-only; raw datasets are not redistributed.
+See `DATASETS.md` for links and local paths.
+
+## Environment
+
+The reported runs used:
+
+| Package | Version |
+|---|---|
+| Python | 3.11 |
+| numpy | 1.26.4 |
+| scipy | 1.11.4 |
+| scikit-learn | 1.2.2 |
+| pyarrow | 14.0.2 |
+| matplotlib | 3.8.0 |
+| SciencePlots | installed |
+
+`pip install -r requirements.txt` is the intended install. The exact versions
+above are the ones used for the final audit; newer NumPy 2.x builds may be
+ABI-incompatible with scikit-learn 1.2.x.
+
+## Consolidated hyperparameters
+
+| Component | Parameter | Value |
+|---|---|---|
+| Windows | window length | 300 s |
+| Windows | minimum flows per entity-window | 3 |
+| ECRS | scanner score | `max(pct(ports_out), pct(peers_out))` |
+| ECRS | flooder score | `0.6*pct(repeat_max) + 0.4*pct(bytes_out)` |
+| ECRS | exfil score | `0.5*pct(bytes_out) + 0.3*pct(bytes_per_flow) + 0.2*(1-pct(resp_ratio))` |
+| ECRS | victim score | `0.5*pct(peers_in) + 0.3*(1-pct(in_ports)) + 0.2*pct(dir_ratio)` |
+| ECRS | infected score | `0.4*(1-pct(repeat_cv)) + 0.3*pct(repeat_max) + 0.3*pct(ext_ratio)` |
+| ECRS | nominal q, scanner/flooder | 0.95 |
+| ECRS | nominal q, exfil/victim/infected | 0.99 |
+| ECRS | role margin | 0.05 |
+| ECRS-v2.1 | scanner tie-break weight | 0.045 (`0.045*pct(flows_out)`) |
+| C2 | active-hour cap | 1.667 h |
+| C2 | flow-rate cap | 120 flows/h |
+| C2 | bytes-per-flow gate | < 200 |
+| C2 | response-bytes-per-flow gate | < 100 |
+| C2 | fixed threshold (comparison) | 0.7 |
+| Calibration | split-conformal alpha | 0.05 |
+| Calibration | bootstrap B | 10,000 (role intervals), 1,000 (partial-ID cluster) |
+| Calibration | bootstrap seeds | 551 (role intervals), 562 (partial-ID cluster) |
+| Partial ID | epsilon | 0.1 |
+| Partial ID | anchor TPR / FPR | >= 0.85 / <= 0.10 (alpha=0.15, beta=0.10) |
+| Partial ID | second-source TPR / FPR | >= 0.70 / <= 0.30 (alpha=0.30, beta=0.30) |
+| Learned baseline | k-NN k | 10 |
+| Learned baseline | logistic-regression L2 | 0.01 |
+| Baselines | Isolation Forest trees | 100 |
+| Baselines | One-Class SVM calibration rows | 500 |
+| Baselines | LOF calibration rows / neighbours | 1,000 / 20 |
+| TQH-C2 | beacon intervals / jitter | 30, 300, 1800, 3600 s / 0, 30, 70% |
+
+## Data layout
+
+Scripts resolve data relative to the repository root:
+
+```
+data/external_public/<dataset>/
+```
+
+The main directories are listed in `DATASETS.md`. Raw datasets are not in the
+repository. The entity table used by the role and partial-ID experiments is
+`annotation/entity_gt_windows.csv`, built by
+`annotation/entity_gt_windows.py` from UWF/CTU/CICIDS raw files. A full rebuild
+on 2026-12-08 reproduced the same row counts, label counts, and SHA256
+(`316422226beb484da1dd395b2edec3641f6d2368120f89df1899f8c7038641da`).
+
+## Minimum commands
+
+```bash
+# 1. entity table (UWF/CTU/CICIDS raw data required)
+python -I annotation/entity_gt_windows.py
+
+# 2. role scores and attribution
+python -I annotation/ecrs_role_q_sweep.py
+python -I annotation/local_calibrated_roles.py
+python -I annotation/round510_baselines.py
+python -I annotation/round515_role_priority.py
+
+# 3. C2 evidence
+python -I annotation/round519_iot23_blind_c2.py 36-1 49-1 33-1 48-1 39-1
+python -I annotation/round545_cidds_window_fpr.py --help
+python -I annotation/round551_cluster_intervals.py --boot 10000 --seed 551
+python -I annotation/round553_ctu13_beacon.py
+python -I annotation/round556_tqh_c2.py
+python -I annotation/round558_tqh_all_profiles.py
+python -I annotation/round560_entity_window_calibration.py
+python -I annotation/round561_entity_budget_policy.py
+
+# 4. calibration / statistics
+python -I annotation/round539_conformal_aci.py
+python -I annotation/round540_partial_id.py
+python -I annotation/round541_partial_id_uwf.py
+python -I annotation/round562_partial_id_cluster.py --boot 1000 --seed 562
+
+# 5. container lab
+cd lab/chain_lab_20261205
+docker compose build
+bash run_scenario.sh A1 full
+bash run_scenario.sh O2 lateral
+bash run_scenario.sh O3 tls
+```
+
+## Known caveats
+
+1. **CIDDS response gate.** CIDDS NetFlow exports total bytes but not response
+   bytes. The CIDDS C2 rows apply `bytes/flow < 200`; the response-byte gate is
+   not applied. This is stated in the paper.
+2. **C2 evaluation scope.** `round519` streams only C&C source entities for
+   evaluation efficiency. Its recall is a C&C-source window recall, not a
+   full-population FPR; the benign side is the separate CTU-IDSEVAL denominator.
+3. **Shared benign denominators.** IoT-23 36-1, 49-1, and 48-1 have no local
+   benign labels; their benign side is the CTU-IDSEVAL 0/4,648 result, not an
+   independent FPR.
+4. **LLM labels.** Chain-step LLM labels are model-generated silver labels,
+   not human ground truth. The validator rejects invented fields and the paper
+   reports the LLM-only negative result.
+5. **Lab data.** The three-host Docker lab is a controlled testbed, not
+   production traffic.
+6. **Partial-ID intervals.** The paper reports seven-day cluster bootstrap
+   intervals. The earlier entity-window bootstrap intervals are descriptive and
+   anti-conservative; they are superseded by `round562`.
+7. **Results files.** JSON/Markdown outputs are analysis artifacts, not raw
+   observations. LP bounds are worst-case intervals; bootstrap intervals are
+   resampling estimates.
