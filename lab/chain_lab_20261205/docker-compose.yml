@@ -1,0 +1,59 @@
+services:
+  victim:
+    build: .
+    command: >
+      bash -lc "mkdir -p /run/sshd; /usr/sbin/sshd;
+                python3 -m http.server 8080 --bind 0.0.0.0 &
+                (while true; do nc -l -p 4444 -q 1; done) &
+                sleep 1;
+                tcpdump -i eth0 -w /out/lab.pcap -U;
+                wait"
+    networks:
+      labnet:
+        ipv4_address: 10.77.250.10
+    volumes:
+      - ./out:/out
+      - ./victim_steps.sh:/lab/victim_steps.sh:ro
+    cap_add:
+      - NET_RAW
+      - NET_ADMIN
+      - SYS_PTRACE
+    security_opt:
+      - seccomp=unconfined
+
+  victim2:
+    build: .
+    command: >
+      bash -lc "mkdir -p /run/sshd; /usr/sbin/sshd;
+                python3 -m http.server 8080 --bind 0.0.0.0 &
+                sleep 1;
+                wait"
+    networks:
+      labnet:
+        ipv4_address: 10.77.250.30
+
+  attacker:
+    build: .
+    command: sleep infinity
+    networks:
+      labnet:
+        ipv4_address: 10.77.250.20
+    volumes:
+      - ./out:/out
+      - ./attacker_steps.sh:/lab/attacker_steps.sh:ro
+      - ./dns_sink.py:/lab/dns_sink.py:ro
+      - ./tls_server.py:/lab/tls_server.py:ro
+      - ./run_steps.sh:/lab/run_steps.sh:ro
+    cap_add:
+      - NET_RAW
+      - NET_ADMIN
+      - SYS_PTRACE
+    security_opt:
+      - seccomp=unconfined
+
+networks:
+  labnet:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.77.250.0/24
