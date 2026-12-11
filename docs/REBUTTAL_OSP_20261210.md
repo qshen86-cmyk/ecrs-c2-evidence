@@ -41,7 +41,11 @@ at 0.7 (15 benign pairs above 0.7); an earlier 0.219 came from a
 `TotPkts`/`TotBytes` column-index bug, corrected in Round 569. This is not a
 favorable comparison, and we do not present it as one: the low-FPR gap is not
 unique to our rule, and the learned supervised baseline is the only comparator
-with ranking signal, at the cost of 17.6% alerts at 0.5.
+with ranking signal, at the cost of 17.6% alerts at 0.5. The paper now states
+the C2 claim boundary explicitly: it does not claim low-FPR C2 detection.
+Yilmaz's 1.00 is at 5.6% FPR, a different operating point; Mahboubi uses a
+different corpus and unit. The comparison is a boundary result, not a
+matched-FPR leaderboard.
 
 We did **not** run the full RITA v5 ingestion/ClickHouse stack, Yilmaz et al.
 2026, Amara Korba et al. 2024, or Mahboubi et al. 2025. RITA's full stack is a

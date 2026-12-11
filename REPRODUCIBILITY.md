@@ -109,6 +109,11 @@ python -I annotation/round566_lp_sensitivity.py
 python -I annotation/round567_cse2018_natural_shift.py
 python -I annotation/round568_rita_style_ctu13.py
 python -I annotation/round569_ctu13_column_audit.py
+python -I annotation/round570_build_rita_input.py
+python -I annotation/round570_build_rita_iot23.py --captures 36-1 49-1 48-1
+# then run rita_repro/zz_rita_repro_test.go against official RITA v5 source
+python -I annotation/round570_rita_compare.py
+python -I annotation/round570_rita_iot23_eval.py
 python -I annotation/streaming_benchmark.py --runs 5
 
 # 5. container lab
@@ -173,3 +178,9 @@ bash run_scenario.sh O3 tls
     audit: rule AUC 0.219 -> 0.385, rule FP at 0.7 124 -> 15; learned AUC
     0.782 -> 0.794, 12/16 -> 13/16, 55,299 -> 51,647 false pairs. The old
     summary is preserved as `results/round553_ctu13_beacon/summary_buggy.json`.
+15. **RITA reproduction.** Round 570 executes the official `activecm/rita` v5
+    scoring functions via `rita_repro/zz_rita_repro_test.go`; it is a
+    scoring-function reproduction, not the full ClickHouse ingestion/UI.
+    Config: 0.25/0.25/0.25/0.25, four-timestamp minimum, 24 h histogram.
+    Result: 0/8 scoreable CTU-13 positives at 0.5-1% FPR; Base 50 is 2/8 with
+    18.4% benign FPR. The old Round 568 RITA-style port is superseded.

@@ -1,5 +1,11 @@
 # Round 568: RITA-style score on the CTU-13 pair set
 
+> **Superseded by Round 570.** This round used non-default weights
+> (0.45/0.35/0.20), omitted the histogram term, and used total bytes as the
+> data-size input. It is not a faithful RITA v5 comparison. Use
+> `docs/ROUND570_RITA_REPRO.md` for the official-function result
+> (AUC 0.4216; 0/8 at 0.5-1% FPR).
+
 Date: 2026-12-11.
 
 ## Scope
