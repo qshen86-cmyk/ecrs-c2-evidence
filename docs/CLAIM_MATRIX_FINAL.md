@@ -246,7 +246,7 @@ ECRS 召回。ECRS 的可辩护价值是角色归属、每角色良性预算、C
 | PairFlow 风格适配基线：macro-F1 0.894–0.992 @ 0.74% FPR | `results/round565_pairflow_adapted/summary.json` | 已写入 C2 结果段；非官方 APT 结果 |
 | 吞吐口径修正：端到端 97k flows/s、413 windows/s、5,697 entities/s | `results/round496_streaming_benchmark.json` | 已替换旧 122k/286/6,849；scoring 阶段 69k entities/s |
 | Round 510 参数写入 summary.json | `results/round510_baselines/summary.json` | 已加 `params` 块；PIPELINE 的 200 trees 已改 100 |
-| 可复现入口补齐 559–565 | `paper/ecrs_roles/manuscript.tex` Reproducibility | 已列；仓库脚本已存在 |
+| 可复现入口补齐 559–567 | `paper/ecrs_roles/manuscript.tex` Reproducibility | 已列；仓库 commit `b483fda` / tag `v1.2.1-jnca-revision` |
 | 基线兼容性表 | `docs/BASELINE_COMPATIBILITY.md` | 新建；ABC/PairFlow 已跑，NetVAD/NetSight 明确 scope |
 
 ## Revision 2026-12-10 (OSP review)
@@ -255,6 +255,7 @@ ECRS 召回。ECRS 的可辩护价值是角色归属、每角色良性预算、C
 |---|---|---|
 | LP 源误差敏感性：scanner 0.041–0.798，0/180 达 0.9；exfil 0–0.024 | `results/round566_lp_sensitivity/summary.json`; `docs/ROUND566_LP_SENSITIVITY.md` | 已写入 §5.6；FPR 界是约束项，TPR 界不绑定 |
 | CSE-CIC-IDS2018 2017→2018 flooder 自然漂移 | `results/round567_cse2018_natural_shift/summary.json`; `docs/ROUND567_CSE2018_NATURAL_SHIFT.md` | 已写入 §5.2/摘要；17 正例，recall 0.941 [0.730,0.990]，benign 7.07%→5.16%（本地校准） |
+| RITA-style 组件移植（CTU-13） | `results/round568_rita_style_ctu13/summary.json`; `docs/ROUND568_RITA_STYLE.md` | 已写入 §5.3；AUC 0.564，0/16 @0.5–1% FPR；非完整 RITA 栈，非有利对比 |
 | Role 表补齐 realised q / benign / n | `paper/ecrs_roles/manuscript.tex` Table 2 | 已填 13 行；CTU-IDSEVAL n=4，UWF T1110 n=4,868 |
 | 小样本计数与 false-role 范围 | 同上 §5.2 | 改为五个 scanner cell；范围 4.71–7.41% 含 IoT-SFC |
 | 指标定义 | 同上 Results 开头 | 新增 Metric names 段；摘要改 “C2 entity-window recall” |

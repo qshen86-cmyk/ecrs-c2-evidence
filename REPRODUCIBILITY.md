@@ -107,6 +107,7 @@ python -I annotation/round564_abc_budget.py
 python -I annotation/round565_pairflow_adapted.py
 python -I annotation/round566_lp_sensitivity.py
 python -I annotation/round567_cse2018_natural_shift.py
+python -I annotation/round568_rita_style_ctu13.py
 python -I annotation/streaming_benchmark.py --runs 5
 
 # 5. container lab
@@ -162,3 +163,7 @@ bash run_scenario.sh O3 tls
     182,937 benign windows. Recall is 0.941 [0.730,0.990]; the 2017 threshold
     alerts 7.07% of 2018 benign windows, and local calibration on the first
     2018 benign hour gives 5.16%. Scanner/exfil are not evaluated.
+13. **RITA-style port.** Round 568 ports the public RITA v5
+    timestamp/data-size/duration components to the CTU-13 pair set; it is not
+    the full ingestion/ClickHouse stack. It reaches AUC 0.564 and 0/16 C&C
+    pairs at 0.5-1% FPR; the result is not favorable and is reported as such.

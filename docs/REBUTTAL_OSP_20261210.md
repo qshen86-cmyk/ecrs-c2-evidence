@@ -28,25 +28,32 @@ PairFlow-style and ABC-style adapted comparators (Rounds 564--565).
 and Mahboubi et al. 2025 are directly comparable; the paper cites Mahboubi but
 does not compare.
 
-**Response.** We now report two supervised/learned references on the same C2
-question. A PairFlow-style adaptation (Round 565) reaches macro-F1
-0.990/0.894/0.992 at 0.74% FPR on IoT-23 36-1/48-1/49-1 (289/46/89 positives),
-and the learned beaconing baseline on CTU-13 reaches AUC 0.782 (round553). Both
-are described as operating-point references, not as head-to-head wins.
+**Response.** We now report three same-pair-set references. A PairFlow-style adaptation
+(Round 565) reaches macro-F1 0.990/0.894/0.992 at 0.74% FPR on IoT-23
+36-1/48-1/49-1 (289/46/89 positives); the learned beaconing baseline on CTU-13
+reaches AUC 0.782 but alerts 18.9% at 0.5 (Round 553); and a RITA-style port
+(Round 568) applies RITA v5's public timestamp, data-size, and duration
+components (weights 0.45/0.35/0.20; histogram omitted as in the flowscope
+reimplementation) to the same CTU-13 pair set. The RITA-style score reaches
+AUC 0.564 and detects 0/16 C&C pairs at 0.5%, 0.74%, and 1% FPR; the
+timestamp-only subscore is AUC 0.596. This is not a favorable comparison, and
+we do not present it as one: the low-FPR gap is not unique to our rule, and
+the learned supervised baseline is the only comparator with ranking signal,
+at the cost of 18.9% alerts at 0.5.
 
-We did **not** run RITA v5.x, Yilmaz et al. 2026, Amara Korba et al. 2024, or
-Mahboubi et al. 2025. RITA is a separate ingestion and scoring stack rather
-than a pair-table function; Yilmaz and Amara Korba require their released
-scoring code and, for Amara Korba, a flow-level rather than pair-level unit;
-the Mahboubi implementation and data were not obtained. The new
+We did **not** run the full RITA v5 ingestion/ClickHouse stack, Yilmaz et al.
+2026, Amara Korba et al. 2024, or Mahboubi et al. 2025. RITA's full stack is a
+separate ingestion and scoring pipeline; Yilmaz and Amara Korba require their
+released scoring code and, for Amara Korba, a flow-level rather than pair-level
+unit; the Mahboubi implementation and data were not obtained. The new
 `docs/BASELINE_COMPATIBILITY.md` states each method's task, unit, supervision,
-data requirement, and what would be needed to run it. We do not claim that the
-rule beats any of them; the cadence floor is a scope condition, not a
-comparative result.
+data requirement, and what would be needed to run it. The C2 claim is narrowed
+to a candidate generator with a cadence/payload boundary, not a low-FPR
+detector.
 
-This remains a limitation. If the editor requires a same-pair-set comparison,
-the defensible next step is a RITA-style regularity score on the pair table,
-labelled as a proxy unless the official tool is run.
+This remains a partial limitation: the RITA-style port is not the official
+stack, and Yilmaz/Mahboubi remain published operating-point references rather
+than same-pair-set runs.
 
 ### W2. No CSE-CIC-IDS2018 natural-shift test — fixed for the flooder role
 
@@ -128,13 +135,14 @@ clusters use B=10,000, seed 551; the partial-identification table uses a
 seven-day cluster bootstrap with B=1,000, seed 562. These are different
 inference units and are now stated separately.
 
-On the paths: at `8c2ed71` we find three new scripts absent
+On the paths: at `8c2ed71` three new scripts were absent
 (`round563_entity_window_recall.py`, `round564_abc_budget.py`,
-`round565_pairflow_adapted.py`) and the new `docs/BASELINE_COMPATIBILITY.md`;
-the other cited scripts resolve in our checkout. The new files are in the
-working tree and will be in the next commit/tag, after which the manuscript's
-commit hash will be updated. We could not reproduce the full count of six; if
-the reviewer names the remaining paths, we will fix them in the same commit.
+`round565_pairflow_adapted.py`). They are now committed at `b483fda`
+(tag `v1.2.1-jnca-revision`), together with the referenced
+`docs/CLAIM_MATRIX_FINAL.md` and `docs/ROUND507_C2_EXTERNAL_RESULT.md`; the
+manuscript cites that hash/tag. The other cited scripts resolve. We could not
+reproduce the full count of six; if the reviewer names the remaining paths, we
+will fix them in the same tag.
 
 ### W7. The submission package is incomplete — partially fixed
 
@@ -148,10 +156,12 @@ The paper package is `paper/ecrs_roles/`; the root `paper/manuscript.tex` is an
 earlier IoT-23 line and is not part of this submission. We will package from
 `ecrs_roles`.
 
-Author/affiliation/ORCID/e-mail, CRediT, competing interest, and funding are
-not filled because they require verified author information; we will not
-invent them. They remain submission-blocking. A graphical abstract is optional
-at JNCA; we can add one if the editor requires it.
+Author names, affiliation, CRediT, competing interest, and funding are now
+filled: Quan Shen and Yanming Shen, Dalian University of Technology; no
+external funding; no competing interests. The corresponding e-mail and ORCID
+are still to be supplied from the authors' records. A JNCA cover letter is
+drafted. A graphical abstract is optional at JNCA; we can add one if the
+editor requires it.
 
 ### W8. The LP bound rests on unverified assumptions with no sensitivity analysis — fixed
 
@@ -237,13 +247,16 @@ floor as a new statistical or detection device.
 
 ### Q1. Add RITA v5.x and Yilmaz et al. 2026 as C2 comparators on the same pair set
 
-We did not run them. RITA is a separate ingestion/scoring stack; Yilmaz and
-Amara Korba require their released scoring code and, for Amara Korba, a
-flow-level unit. We added the PairFlow-style adaptation and the CTU-13 learned
-beaconing baseline, and a compatibility table that states what each missing
-comparator would need. We do not claim superiority. If the editor requires the
-matched-FPR comparison, we will add a RITA-style regularity score on the same
-pair table and label it as a proxy.
+We added a RITA-style port on the same CTU-13 pair set: AUC 0.564, 0/16 C&C
+pairs at 0.5–1% FPR, timestamp-only AUC 0.596. The full RITA v5 stack, Yilmaz
+et al. 2026, Amara Korba et al. 2024, and Mahboubi et al. 2025 were not run:
+RITA's full stack is a separate ingestion/scoring pipeline; Yilmaz and Amara
+Korba require their released scoring code and, for Amara Korba, a flow-level
+unit; the Mahboubi implementation and data were not obtained. We added the
+PairFlow-style adaptation and the CTU-13 learned beaconing baseline, and a
+compatibility table that states what each missing comparator would need. We do
+not claim superiority; the C2 claim is a candidate generator with a
+cadence/payload boundary.
 
 ### Q2. Which gate produces the TQH-C2 30 s / 0% jitter zero?
 
@@ -271,22 +284,21 @@ remain assumptions, not measured calibration.
 ### Q5. Repository paths and the B/seed conflict
 
 The B/seed conflict is fixed: role intervals B=10,000, seed 551; partial-ID
-B=1,000, seed 562. Three new scripts (round563–565) and the compatibility doc
-are in the working tree but not at `8c2ed71`; they will be in the next commit
-and the manuscript hash will be updated. The other cited paths resolve in our
-checkout.
+B=1,000, seed 562. The new scripts (round563–567) and docs are committed at
+`b483fda` (tag `v1.2.1-jnca-revision`); the manuscript cites that hash. The
+other cited paths resolve.
 
 ## Status summary
 
 | Review item | Status |
 |---|---|
-| C2 comparators (RITA/Yilmaz/Amara Korba/Mahboubi) | Partially fixed: PairFlow-style and learned-beacon references added; four comparators not run; compatibility table |
+| C2 comparators (RITA/Yilmaz/Amara Korba/Mahboubi) | Partially fixed: RITA-style port, PairFlow, and learned-beacon references added; full RITA/Yilmaz/Amara Korba/Mahboubi not run; compatibility table |
 | CSE-CIC-IDS2018 shift test | Fixed for flooder: 2017→2018, recall 0.941 [0.730,0.990], benign 7.07%→5.16% with local calibration; 17 positives; scanner/exfil not tested |
 | Roles table realised q/benign/n | Fixed: all rows filled; realised q = 1 − benign alert |
 | Small-n count and false-role range | Fixed: five scanner cells; 4.71–7.41% includes IoT-SFC |
 | Metric labels | Fixed: metric-definition paragraph; abstract qualified |
-| Reproducibility paths and B/seed | Partially fixed: B/seed separated; three new scripts pending commit |
-| Submission package | Partially fixed: Highlights ≤85; package root clarified; author metadata/graphical abstract pending |
+| Reproducibility paths and B/seed | Fixed: B/seed separated; all cited paths resolve at commit `b483fda` / tag `v1.2.1-jnca-revision` |
+| Submission package | Partially fixed: authors/affiliation/CRediT/funding/competing filled; Highlights ≤85; cover letter drafted; e-mail/ORCID and DOI pending |
 | LP sensitivity | Fixed: Round 566; scanner never certifies; exfil vacuous |
 | CIDDS interval | Fixed: capture-level rates; Wilson descriptive |
 | 583/583 retention | Fixed in wording: retention check, not cap audit; rule scores pairs |

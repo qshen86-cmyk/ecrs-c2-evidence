@@ -14,7 +14,7 @@ protocol is not shared.
 |---|---|---|---|---|
 | Alarm-Budget Calibration (ABC) | Almalawi, *Symmetry* 18(12):2016, 2026 | classifier + local benign budget | supervised | **Adapted run (Round 564)** |
 | EarlyCrow / PairFlow | Alageel & Maffeis, ISC 2022; arXiv 2502.05367 | host–destination pair C2 | supervised | **Adapted run (Round 565)** |
-| RITA v5.x | Active Countermeasures, 2025 | beacon scoring over Zeek/NetFlow | unsupervised | Not run; separate ingestion/scoring stack |
+| RITA v5.x | Active Countermeasures, 2025 | beacon scoring over Zeek/NetFlow | unsupervised | **RITA-style port run (Round 568)**; full stack not run |
 | Yilmaz et al. | 2026 | same Zeek metadata, label-free C2 | unsupervised | Not run; scoring code not obtained |
 | Amara Korba et al. | 2024 | IoT-23 stealth C2, flow-based | supervised | Not run; flow-level unit, code not obtained |
 | NetVAD | Fürst, Levi, Steindl, IEEE ISI 2026; arXiv 2606.01452 | identifier-free benign-only VAE | benign-only | Not run; different information regime |
@@ -56,18 +56,29 @@ protocol is not shared.
   not head-to-head. The high separation is expected because the features
   include persistence, the main C2 signal in these captures.
 
+### RITA-style port (Round 568)
+
+- Ports the public `activecm/rita` `analysis/beacons.go` timestamp and
+  data-size statistics and the duration coverage/longest-run terms to the same
+  CTU-13 pair set. Weights 0.45/0.35/0.20; histogram omitted as in the
+  `flowscope` reimplementation.
+- Result: AUC 0.564; 0/16 C&C pairs at 0.5%, 0.74%, and 1% FPR; timestamp-only
+  AUC 0.596. Not the full RITA v5 stack and not a favorable comparison.
+- Interpretation: the low-FPR gap on CTU-13 is not unique to the paper's rule;
+  the learned supervised baseline is the only comparator with ranking signal
+  (AUC 0.782) at 18.9% alerts at 0.5.
+
 ## What was not run, and why
 
-### RITA v5.x
+### RITA v5.x (full stack)
 
 - RITA is a beacon-scoring tool with its own Zeek/NetFlow ingestion, state
   store, and scoring stack. The pair table in this project is a derived
   analysis table, not a RITA database.
-- Running it would require installing the RITA stack, replaying the captures
+- Running the full stack would require installing RITA, replaying the captures
   through it, and mapping its host/pair scores back to our pair-window set.
-  That is a separate engineering task, not a function call.
-- Status: not run. A RITA-style regularity score on the pair table would be a
-  proxy, not the official tool; we would label it as such.
+- Status: the scoring components are ported and run (Round 568); the full
+  ingestion/ClickHouse stack is not run. The port is labelled as such.
 
 ### Yilmaz et al. 2026
 
