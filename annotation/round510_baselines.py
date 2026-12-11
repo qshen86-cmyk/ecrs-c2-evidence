@@ -9,7 +9,7 @@ Methods:
   * ECRS role score (scanner base / tie-break, flooder, exfil)
   * Isolation Forest (100 trees)
   * One-Class SVM (RBF, fit on a 500-row benign subsample)
-  * Local Outlier Factor (novelty, 20 neighbours, same subsample)
+  * Local Outlier Factor (novelty, 20 neighbours, 1,000-row benign subsample)
 
 Output:
   results/round510_baselines/summary.json
@@ -75,7 +75,19 @@ def main():
     for row in rows:
         by_ds[row['dataset']].append(row)
 
-    report = {'tasks': []}
+    report = {
+        'params': {
+            'seed': 510,
+            'features': FEATURES,
+            'isolation_forest': {'n_estimators': 100, 'random_state': 42},
+            'one_class_svm': {'subsample': OC_SUB, 'kernel': 'rbf',
+                              'nu': 0.05, 'gamma': 'scale'},
+            'lof': {'subsample': LOF_SUB, 'n_neighbors': 20,
+                    'novelty': True},
+            'threshold': 'scanner_tiebreak.budget_threshold (strict >)',
+        },
+        'tasks': [],
+    }
     table = []
     for dataset, role, budget in TASKS:
         data = by_ds[dataset]

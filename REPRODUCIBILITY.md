@@ -54,6 +54,10 @@ ABI-incompatible with scikit-learn 1.2.x.
 | Baselines | Isolation Forest trees | 100 |
 | Baselines | One-Class SVM calibration rows | 500 |
 | Baselines | LOF calibration rows / neighbours | 1,000 / 20 |
+| Partial ID | source-error sweep | anchor TPR 0.70-0.95, FPR 0.05-0.20; second TPR 0.60-0.80, FPR 0.20-0.40 |
+| ABC adaptation | model / calibration | balanced logistic regression; 5-fold out-of-fold; local benign budget |
+| PairFlow adaptation | unit / features / threshold | pair-window; 13 features; 0.74% FPR |
+| Streaming | capture / runs / host | UWF 2024, 255,443 flows; 5 runs; 28-CPU, 68.5 GB RAM host |
 | TQH-C2 | beacon intervals / jitter | 30, 300, 1800, 3600 s / 0, 30, 70% |
 
 ## Data layout
@@ -93,11 +97,17 @@ python -I annotation/round558_tqh_all_profiles.py
 python -I annotation/round560_entity_window_calibration.py
 python -I annotation/round561_entity_budget_policy.py
 
-# 4. calibration / statistics
+# 4. calibration / statistics / review follow-up
 python -I annotation/round539_conformal_aci.py
 python -I annotation/round540_partial_id.py
 python -I annotation/round541_partial_id_uwf.py
 python -I annotation/round562_partial_id_cluster.py --boot 1000 --seed 562
+python -I annotation/round563_entity_window_recall.py --captures 34-1 36-1 48-1 49-1
+python -I annotation/round564_abc_budget.py
+python -I annotation/round565_pairflow_adapted.py
+python -I annotation/round566_lp_sensitivity.py
+python -I annotation/round567_cse2018_natural_shift.py
+python -I annotation/streaming_benchmark.py --runs 5
 
 # 5. container lab
 cd lab/chain_lab_20261205
@@ -129,3 +139,26 @@ bash run_scenario.sh O3 tls
 7. **Results files.** JSON/Markdown outputs are analysis artifacts, not raw
    observations. LP bounds are worst-case intervals; bootstrap intervals are
    resampling estimates.
+8. **Entity-window recall.** `round563` is a retention test, not a ranking
+   test: exactly one entity per window had a strictly positive score on the
+   four labelled captures, so top-1/top-3/top-5 retain the same candidate.
+   IoT-23 33-1 was not scored because its 7.4 GB log is outside the experiment
+   budget.
+9. **Adapted baselines.** The ABC and PairFlow comparators are bounded
+   adaptations, not the authors' released implementations. The published
+   PairFlow result uses APT captures and the PairFlow representation, which are
+   not available here.
+10. **Throughput.** The end-to-end rates are 97k flows/s, 413 windows/s, and
+    5,697 entity scores/s; the scoring stage alone is 69k entities/s. The older
+    122k/286/6,849 triple used different denominators and tracing-inflated
+    scoring, and is superseded.
+11. **LP assumptions.** The LP bound is conditional on assumed source TPR/FPR.
+    Round 566 sweeps them: the UWF scanner lower bound is 0.041-0.798 and
+    never reaches 0.9; the exfil bound is 0.000-0.024 and remains vacuous. The
+    assumptions are still assumptions, not measured calibration.
+12. **CSE-CIC-IDS2018 shift.** Round 567 uses the CNS2022-revised 2018-02-15
+    flow table (2.8 GB, IP fields), not the Avalanche CICFlowMeter CSV, which
+    lacks IPs. It is a one-role (flooder) test with 17 positive windows and
+    182,937 benign windows. Recall is 0.941 [0.730,0.990]; the 2017 threshold
+    alerts 7.07% of 2018 benign windows, and local calibration on the first
+    2018 benign hour gives 5.16%. Scanner/exfil are not evaluated.

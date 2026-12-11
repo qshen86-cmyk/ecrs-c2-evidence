@@ -90,7 +90,7 @@ percentiles, and reports recall/benign-alert at multiple quantiles.
 python -I annotation/round510_baselines.py
 ```
 
-Fits Isolation Forest (200 trees), One-Class SVM (RBF, 500 benign rows), and
+Fits Isolation Forest (100 trees), One-Class SVM (RBF, 500 benign rows), and
 LOF (20 neighbours, 1,000 benign rows) on the same 12 features and writes the
 same-protocol comparison.  This is the only conventional model fitting in
 the main paper.
@@ -176,13 +176,19 @@ python -I annotation/round559_tiebreak_disjoint.py
 python -I annotation/round560_entity_window_calibration.py
 python -I annotation/round561_entity_budget_policy.py
 python -I annotation/round562_partial_id_cluster.py
+python -I annotation/round563_entity_window_recall.py --captures 34-1 36-1 48-1 49-1
+python -I annotation/round564_abc_budget.py
+python -I annotation/round565_pairflow_adapted.py
+python -I annotation/round566_lp_sensitivity.py
+python -I annotation/round567_cse2018_natural_shift.py
+python -I annotation/streaming_benchmark.py --runs 5
 ```
 
 `round554` compares a label-free k-NN score under one marginal and two
 per-role (Mondrian) conformal thresholds. `round555` sweeps q, margin, priority
 order, and weight variants on UWF/CICIDS/CTU. `round556` reads the TQH-C2
 profile C feature Parquet files (Zenodo 10.5281/zenodo.23905375) and reports
-pair-level cadence results at 30/300/1800/3600 s. `round557` audits the Bot-IoT 5% sample and reports why it is not used for role or C2 claims (477 Normal flows in 25 windows, no C2 class). `round558` extends the TQH-C2 audit to all four encryption profiles (935 evaluable C&C pairs, 0/935). `round559` checks the scanner tie-break on disjoint attack weeks. `round560` calibrates the CIDDS entity-window C2 alarm policy (saturation and top-k capping). `round561` adds a causal cumulative rank budget that reaches a 5% FPR on held-out CIDDS weeks. `round562` replaces the window bootstrap for the partial-identification table with a seven-day cluster bootstrap.
+pair-level cadence results at 30/300/1800/3600 s. `round557` audits the Bot-IoT 5% sample and reports why it is not used for role or C2 claims (477 Normal flows in 25 windows, no C2 class). `round558` extends the TQH-C2 audit to all four encryption profiles (935 evaluable C&C pairs, 0/935). `round559` checks the scanner tie-break on disjoint attack weeks. `round560` calibrates the CIDDS entity-window C2 alarm policy (saturation and top-k capping). `round561` adds a causal cumulative rank budget that reaches a 5% FPR on held-out CIDDS weeks. `round562` replaces the window bootstrap for the partial-identification table with a seven-day cluster bootstrap. `round563` scores all entities on labelled C2 captures and reports top-k entity-window retention. `round564` runs an adapted ABC-style supervised comparator (in-dataset 5-fold and leave-one-dataset-out). `round565` runs an adapted PairFlow-style pair-window classifier at 0.74% FPR. `round566` sweeps the LP source-error assumptions and reports the agreement-cell bounds. `round567` runs the CIC-IDS2017 -> CSE-CIC-IDS2018 flooder natural-shift test on the CNS2022-revised 2018-02-15 flow table. `streaming_benchmark` reports one end-to-end throughput per unit plus a stage breakdown and latency percentiles.
 
 ## Stage 8 — container chain lab
 
