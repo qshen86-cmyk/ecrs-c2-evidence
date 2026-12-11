@@ -31,15 +31,17 @@ does not compare.
 **Response.** We now report three same-pair-set references. A PairFlow-style adaptation
 (Round 565) reaches macro-F1 0.990/0.894/0.992 at 0.74% FPR on IoT-23
 36-1/48-1/49-1 (289/46/89 positives); the learned beaconing baseline on CTU-13
-reaches AUC 0.782 but alerts 18.9% at 0.5 (Round 553); and a RITA-style port
+reaches AUC 0.794 but alerts 17.6% at 0.5 (Round 553); and a RITA-style port
 (Round 568) applies RITA v5's public timestamp, data-size, and duration
 components (weights 0.45/0.35/0.20; histogram omitted as in the flowscope
 reimplementation) to the same CTU-13 pair set. The RITA-style score reaches
 AUC 0.564 and detects 0/16 C&C pairs at 0.5%, 0.74%, and 1% FPR; the
-timestamp-only subscore is AUC 0.596. This is not a favorable comparison, and
-we do not present it as one: the low-FPR gap is not unique to our rule, and
-the learned supervised baseline is the only comparator with ranking signal,
-at the cost of 18.9% alerts at 0.5.
+timestamp-only subscore is AUC 0.596. The paper's rule has AUC 0.385 and 0/16
+at 0.7 (15 benign pairs above 0.7); an earlier 0.219 came from a
+`TotPkts`/`TotBytes` column-index bug, corrected in Round 569. This is not a
+favorable comparison, and we do not present it as one: the low-FPR gap is not
+unique to our rule, and the learned supervised baseline is the only comparator
+with ranking signal, at the cost of 17.6% alerts at 0.5.
 
 We did **not** run the full RITA v5 ingestion/ClickHouse stack, Yilmaz et al.
 2026, Amara Korba et al. 2024, or Mahboubi et al. 2025. RITA's full stack is a
@@ -248,7 +250,9 @@ floor as a new statistical or detection device.
 ### Q1. Add RITA v5.x and Yilmaz et al. 2026 as C2 comparators on the same pair set
 
 We added a RITA-style port on the same CTU-13 pair set: AUC 0.564, 0/16 C&C
-pairs at 0.5–1% FPR, timestamp-only AUC 0.596. The full RITA v5 stack, Yilmaz
+pairs at 0.5–1% FPR, timestamp-only AUC 0.596. The paper's rule has AUC 0.385
+and 0/16 at 0.7 after correcting a `TotPkts`/`TotBytes` column-index bug (the
+earlier value was 0.219). The full RITA v5 stack, Yilmaz
 et al. 2026, Amara Korba et al. 2024, and Mahboubi et al. 2025 were not run:
 RITA's full stack is a separate ingestion/scoring pipeline; Yilmaz and Amara
 Korba require their released scoring code and, for Amara Korba, a flow-level

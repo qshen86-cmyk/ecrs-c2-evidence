@@ -108,6 +108,7 @@ python -I annotation/round565_pairflow_adapted.py
 python -I annotation/round566_lp_sensitivity.py
 python -I annotation/round567_cse2018_natural_shift.py
 python -I annotation/round568_rita_style_ctu13.py
+python -I annotation/round569_ctu13_column_audit.py
 python -I annotation/streaming_benchmark.py --runs 5
 
 # 5. container lab
@@ -167,3 +168,8 @@ bash run_scenario.sh O3 tls
     timestamp/data-size/duration components to the CTU-13 pair set; it is not
     the full ingestion/ClickHouse stack. It reaches AUC 0.564 and 0/16 C&C
     pairs at 0.5-1% FPR; the result is not favorable and is reported as such.
+14. **CTU-13 byte columns.** Round 553 originally used row[11] (TotPkts) as
+    total bytes. The header puts TotBytes at row[12]. Round 569 corrects the
+    audit: rule AUC 0.219 -> 0.385, rule FP at 0.7 124 -> 15; learned AUC
+    0.782 -> 0.794, 12/16 -> 13/16, 55,299 -> 51,647 false pairs. The old
+    summary is preserved as `results/round553_ctu13_beacon/summary_buggy.json`.

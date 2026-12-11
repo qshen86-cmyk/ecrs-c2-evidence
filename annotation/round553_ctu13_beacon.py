@@ -61,7 +61,7 @@ def build():
                 ts = datetime.datetime.strptime(
                     row[0], '%Y/%m/%d %H:%M:%S.%f').timestamp()
                 src_b = float(row[13] or 0)
-                tot_b = float(row[11] or 0)
+                tot_b = float(row[12] or 0)  # TotBytes; row[11] is TotPkts
             except ValueError:
                 continue
             key = f'{row[3]}|{row[6]}|{row[7]}'

@@ -45,10 +45,12 @@ fewer than four timestamps and receive a zero timestamp score.
 
 ## Comparison with the paper's C2 evidence
 
-- The paper's rule: 0/16 C&C pairs at 0.7, AUC 0.219.
-- The learned supervised baseline (Round 553): AUC 0.782; 12/16 at 0.5 but
-  55,299 false pairs (18.9% of the audit sample). It has ranking signal, not
-  a deployable low-FPR operating point.
+- The paper's rule: 0/16 C&C pairs at 0.7, AUC 0.385 (all 16 positives gated;
+  15 benign pairs above 0.7). The corrected value replaces the earlier 0.219,
+  which came from a `TotPkts`/`TotBytes` column-index bug in Round 553.
+- The learned supervised baseline (Round 553, corrected): AUC 0.794; 13/16 at
+  0.5 but 51,647 false pairs (17.6% of the audit sample). It has ranking
+  signal, not a deployable low-FPR operating point.
 - RITA-style: AUC 0.564, 0/16 at 0.5--1% FPR.
 
 The low-FPR gap on CTU-13 is not unique to the paper's rule. The honest

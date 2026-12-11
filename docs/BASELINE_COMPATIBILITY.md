@@ -66,7 +66,7 @@ protocol is not shared.
   AUC 0.596. Not the full RITA v5 stack and not a favorable comparison.
 - Interpretation: the low-FPR gap on CTU-13 is not unique to the paper's rule;
   the learned supervised baseline is the only comparator with ranking signal
-  (AUC 0.782) at 18.9% alerts at 0.5.
+  (AUC 0.794) at 17.6% alerts at 0.5.
 
 ## What was not run, and why
 

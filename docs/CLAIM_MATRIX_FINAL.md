@@ -256,6 +256,7 @@ ECRS 召回。ECRS 的可辩护价值是角色归属、每角色良性预算、C
 | LP 源误差敏感性：scanner 0.041–0.798，0/180 达 0.9；exfil 0–0.024 | `results/round566_lp_sensitivity/summary.json`; `docs/ROUND566_LP_SENSITIVITY.md` | 已写入 §5.6；FPR 界是约束项，TPR 界不绑定 |
 | CSE-CIC-IDS2018 2017→2018 flooder 自然漂移 | `results/round567_cse2018_natural_shift/summary.json`; `docs/ROUND567_CSE2018_NATURAL_SHIFT.md` | 已写入 §5.2/摘要；17 正例，recall 0.941 [0.730,0.990]，benign 7.07%→5.16%（本地校准） |
 | RITA-style 组件移植（CTU-13） | `results/round568_rita_style_ctu13/summary.json`; `docs/ROUND568_RITA_STYLE.md` | 已写入 §5.3；AUC 0.564，0/16 @0.5–1% FPR；非完整 RITA 栈，非有利对比 |
+| CTU-13 列索引审计 | `results/round569_ctu13_column_audit/summary.json`; `docs/ROUND569_CTU13_COLUMN_AUDIT.md` | rule AUC 0.219→0.385，0/16 @0.7，FP 124→15；learned 0.782→0.794，12/16→13/16，55,299→51,647 |
 | Role 表补齐 realised q / benign / n | `paper/ecrs_roles/manuscript.tex` Table 2 | 已填 13 行；CTU-IDSEVAL n=4，UWF T1110 n=4,868 |
 | 小样本计数与 false-role 范围 | 同上 §5.2 | 改为五个 scanner cell；范围 4.71–7.41% 含 IoT-SFC |
 | 指标定义 | 同上 Results 开头 | 新增 Metric names 段；摘要改 “C2 entity-window recall” |
