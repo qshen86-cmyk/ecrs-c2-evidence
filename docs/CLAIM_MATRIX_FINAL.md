@@ -253,16 +253,18 @@ ECRS 召回。ECRS 的可辩护价值是角色归属、每角色良性预算、C
 
 | 主张 | 证据 | 状态 |
 |---|---|---|
-| LP 源误差敏感性：scanner 0.041–0.798，0/180 达 0.9；exfil 0–0.024 | `results/round566_lp_sensitivity/summary.json`; `docs/ROUND566_LP_SENSITIVITY.md` | 已写入 §5.6；FPR 界是约束项，TPR 界不绑定 |
-| CSE-CIC-IDS2018 2017→2018 flooder 自然漂移 | `results/round567_cse2018_natural_shift/summary.json`; `docs/ROUND567_CSE2018_NATURAL_SHIFT.md` | 已写入 §5.2/摘要；17 正例，recall 0.941 [0.730,0.990]，benign 7.07%→5.16%（本地校准） |
+| LP 源误差敏感性：scanner 0.041–0.798，0/360 达 0.9；exfil 0–0.024 | `results/round566_lp_sensitivity/summary.json`; `docs/ROUND566_LP_SENSITIVITY.md` | 360 点网格覆盖 b2=0.20–0.70；FPR 界是约束项，TPR 界不绑定 |
+| CSE-CIC-IDS2018 2017→2018 flooder 自然漂移 | `results/round567_cse2018_natural_shift/summary.json`; `docs/ROUND567_CSE2018_NATURAL_SHIFT.md` | 已写入 §5.2/摘要；17 正例，recall 0.941 [0.730,0.990]；22,777 校准前缀排除，held-out 160,160；benign 7.07%→5.16% |
 | RITA-style 组件移植（CTU-13） | `results/round568_rita_style_ctu13/summary.json`; `docs/ROUND568_RITA_STYLE.md` | 已写入 §5.3；AUC 0.564，0/16 @0.5–1% FPR；非完整 RITA 栈，非有利对比 |
 | CTU-13 列索引审计 | `results/round569_ctu13_column_audit/summary.json`; `docs/ROUND569_CTU13_COLUMN_AUDIT.md` | rule AUC 0.219→0.385，0/16 @0.7，FP 124→15；learned 0.782→0.794，12/16→13/16，55,299→51,647 |
+| LP lab 源误差实测 | `lab/chain_lab_20261205/out/runs`; `docs/LP_LAB_SOURCE_ERROR_20261212.md` | anchor TPR 0.882/FPR 0.000；LLM TPR 0.889/FPR 0.429；lab 用 b2=0.60，L_s=0.94；UWF 仍为假设 |
 | 无标签方法对比（仅已发表、全文分析） | manuscript Table 1；Mahboubi 2025、Yilmaz 2026、NetVAD 2026；AutoGraphAD 2026、CND-IDS 2025 作为更广 NIDS 讨论；Amara Korba 2024 半监督单独说明；`docs/LABEL_FREE_LITERATURE_AUDIT_20261211.md` | 已加入 Related Work；无预印本；CEDAR/ConFID 因全文不可得移除；RITA 作为工具单独 boundary check |
 | Role 表补齐 realised q / benign / n | `paper/ecrs_roles/manuscript.tex` Table 2 | 已填 13 行；CTU-IDSEVAL n=4，UWF T1110 n=4,868 |
-| 小样本计数与 false-role 范围 | 同上 §5.2 | 改为五个 scanner cell；范围 4.71–7.41% 含 IoT-SFC |
+| 小样本计数与 false-role 范围 | 同上 §5.2 | 改为六个 scanner + 一个 flooder cell；范围 4.71–7.41% 含 IoT-SFC |
 | 指标定义 | 同上 Results 开头 | 新增 Metric names 段；摘要改 “C2 entity-window recall” |
-| CIDDS 区间 | 同上 §5.5 | Wilson 标为 descriptive；capture-level 24.95%/27.36% |
+| CIDDS 区间 | 同上 §5.3 | Wilson 标为 descriptive；CIDDS-001 30.68% (13,075/42,615)，CIDDS-002 30.74% (8,985/29,230)，pooled 30.70% (22,060/71,845) |
 | 保留测试措辞 | 同上 §5.5 | 改为 retention check；rule scores pairs, cap ranks entities |
 | TQH-C2 30s/0% 解释 | 同上 §5.5 | 120 flows/h 但 payload 2,555/2,434 > 200/100 gates |
 | 图 2 n 标签、图 3 pair bar、图 1/6 引用 | `annotation/round550_paper_figures_v2.py` | 已重生成；正文已引用 |
 | Bootstrap 口径 | 同上 Reproducibility | role B=10,000/seed 551；partial-ID B=1,000/seed 562 |
+| Queue precision | `results/round571_queue_precision/summary.json`; `docs/ROUND571_QUEUE_PRECISION.md` | 新增 K=50/100/500；K=100 时 UWF scanner/exfil 1.00/1.00，CICIDS flooder 0.18，CICIDS scanner 0.05，CTU 0.04 |
