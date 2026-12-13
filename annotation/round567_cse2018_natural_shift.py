@@ -202,14 +202,21 @@ def main():
         start + 3600).isoformat()
 
     per_label = {}
+    per_label_local = {}
     for key, name in (('ge', 'GoldenEye'), ('sl', 'Slowloris')):
         windows = [r for r in test if r['kind'] == 'dos' and r[key] > 0]
         vals = [scores[id(r)] for r in windows]
         hits = sum(1 for v in vals if v > thr17)
+        hits_local = sum(1 for v in vals if v > thr_local)
         per_label[name] = {
             'n_windows': len(windows),
             'recall': round(hits / len(windows), 4) if windows else None,
             'recall_wilson': wilson(hits, len(windows)),
+        }
+        per_label_local[name] = {
+            'n_windows': len(windows),
+            'recall': round(hits_local / len(windows), 4) if windows else None,
+            'recall_wilson': wilson(hits_local, len(windows)),
         }
 
     report = {
@@ -225,6 +232,7 @@ def main():
         'cross_year_2017_ref': cross,
         'local_prefix_2018': local,
         'per_label_at_2017_threshold': per_label,
+        'per_label_at_local_threshold': per_label_local,
         'note': ('Flooder-only natural-shift test. The 2018 table lacks the '
                  'inbound-flow fields used by scanner/exfil; those roles are '
                  'not evaluated here.'),

@@ -114,6 +114,7 @@ python -I annotation/round570_build_rita_iot23.py --captures 36-1 49-1 48-1
 # then run rita_repro/zz_rita_repro_test.go against official RITA v5 source
 python -I annotation/round570_rita_compare.py
 python -I annotation/round570_rita_iot23_eval.py
+python -I annotation/round571_queue_precision.py
 python -I annotation/streaming_benchmark.py --runs 5
 
 # 5. container lab
@@ -160,15 +161,18 @@ bash run_scenario.sh O3 tls
     122k/286/6,849 triple used different denominators and tracing-inflated
     scoring, and is superseded.
 11. **LP assumptions.** The LP bound is conditional on assumed source TPR/FPR.
-    Round 566 sweeps them: the UWF scanner lower bound is 0.041-0.798 and
-    never reaches 0.9; the exfil bound is 0.000-0.024 and remains vacuous. The
-    assumptions are still assumptions, not measured calibration.
+    Round 566 sweeps them over 360 points: the UWF scanner lower bound is
+    0.041-0.798 and never reaches 0.9; the exfil bound is 0.000-0.024 and
+    remains vacuous. The grid spans b2=0.20-0.70, including the lab's 0.60.
+    The assumptions are still assumptions, not measured calibration.
 12. **CSE-CIC-IDS2018 shift.** Round 567 uses the CNS2022-revised 2018-02-15
     flow table (2.8 GB, IP fields), not the Avalanche CICFlowMeter CSV, which
-    lacks IPs. It is a one-role (flooder) test with 17 positive windows and
-    182,937 benign windows. Recall is 0.941 [0.730,0.990]; the 2017 threshold
-    alerts 7.07% of 2018 benign windows, and local calibration on the first
-    2018 benign hour gives 5.16%. Scanner/exfil are not evaluated.
+    lacks IPs. It is a one-role (flooder) test with 17 positive windows. The
+    local calibration prefix is 22,777 windows; the held-out benign denominator
+    is 160,160. Recall is 0.941 [0.730,0.990] (GoldenEye 7/8, Slowloris 9/9);
+    the 2017 threshold alerts 7.07% of 2018 benign windows, and local
+    calibration gives 5.16%, near but not at the 5% budget. Scanner/exfil are
+    not evaluated.
 13. **RITA-style port.** Round 568 ports the public RITA v5
     timestamp/data-size/duration components to the CTU-13 pair set; it is not
     the full ingestion/ClickHouse stack. It reaches AUC 0.564 and 0/16 C&C
@@ -184,3 +188,9 @@ bash run_scenario.sh O3 tls
     Config: 0.25/0.25/0.25/0.25, four-timestamp minimum, 24 h histogram.
     Result: 0/8 scoreable CTU-13 positives at 0.5-1% FPR; Base 50 is 2/8 with
     18.4% benign FPR. The old Round 568 RITA-style port is superseded.
+16. **Queue precision.** Round 571 ranks evaluation windows by the ECRS role
+    score against a local benign reference and measures P@50/100/500. At
+    K=100, precision is 1.00/1.00 (UWF scanner/exfil), 0.18 (CICIDS flooder),
+    0.05 (CICIDS scanner), and 0.04 (CTU scanner). The queue is enriched but
+    sparse roles remain false-candidate heavy; this is a candidate generator,
+    not a triage verdict.

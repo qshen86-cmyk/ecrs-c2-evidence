@@ -34,7 +34,7 @@ BASE = (0.15, 0.10, 0.30, 0.30)
 A1 = [0.05, 0.10, 0.15, 0.20, 0.30]   # anchor TPR >= 1-a1
 B1 = [0.05, 0.10, 0.15, 0.20]         # anchor FPR <= b1
 A2 = [0.20, 0.30, 0.40]               # second-source TPR >= 1-a2
-B2 = [0.20, 0.30, 0.40]               # second-source FPR <= b2
+B2 = [0.20, 0.30, 0.40, 0.50, 0.60, 0.70]  # second-source FPR <= b2
 
 
 def setup_pools():
@@ -136,12 +136,13 @@ def main():
                      f"{m['baseline_lower']} | {m['grid_min_lower']} | "
                      f"{m['grid_max_lower']} | {m['n_certified']}/{m['n_grid']} |")
     lines += ['', 'Anchor-only sweep (a2=0.30, b2=0.30):', '',
-              '| a1 \\ b1 | ' + ' | '.join(str(b) for b in B1) + ' |',
+              '| role, a1 \\ b1 | ' + ' | '.join(str(b) for b in B1) + ' |',
               '|---|' + '|'.join('---:' for _ in B1) + '|']
     for role, m in report['roles'].items():
-        lines.append(f'| {role} | ' + ' | '.join(
-            str(m['compact_anchor_sweep'][f'a1={a1},b1={b1}'])
-            for a1 in A1 for b1 in B1) + ' |')
+        for a1 in A1:
+            lines.append(f'| {role}, {a1} | ' + ' | '.join(
+                str(m['compact_anchor_sweep'][f'a1={a1},b1={b1}'])
+                for b1 in B1) + ' |')
     (OUT / 'summary.md').write_text('\n'.join(lines) + '\n', encoding='utf-8')
     print('wrote', OUT / 'summary.json')
 
